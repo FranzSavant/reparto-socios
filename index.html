@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es-SV">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reparto entre socios — hoja clara para conversar</title>
+<meta name="description" content="Simulador interactivo para repartir la ganancia entre socio capitalista y socio operador: sueldo, objetivos, niveles y lo que hay que dejar por escrito.">
+<style>
+:root{
+  --paper:#f5efe3;
+  --paper-2:#ebe2d1;
+  --card:#fffdf8;
+  --ink:#182b2c;
+  --ink-2:#445452;
+  --ink-3:#788581;
+  --line:#d8cdbb;
+  --line-2:#c4b8a3;
+  --teal:#0d6b63;
+  --teal-dark:#084b46;
+  --teal-soft:#dcece8;
+  --rust:#b95430;
+  --rust-soft:#f7e4db;
+  --gold:#c89b3c;
+  --ok:#2d7a4c;
+  --radius:18px;
+  --shadow:0 18px 50px rgba(24,43,44,.08);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(24,43,44,.035) 31px 32px);
+}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+a{color:var(--teal-dark)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+/* top */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink)}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 4px rgba(185,84,48,.13)}
+.for{text-align:right}
+
+/* hero */
+.hero{padding:68px 0 56px}
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--rust);font-weight:700;margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(40px,7vw,78px);line-height:.96;letter-spacing:-.035em;margin:0 0 22px;max-width:12ch}
+h1 em{font-style:italic;color:var(--teal)}
+.lead{font-size:clamp(18px,2.2vw,22px);max-width:56ch;color:var(--ink-2);margin:0 0 28px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 20px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font-weight:650;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(24,43,44,.1)}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-small{padding:8px 14px;font-size:13px}
+
+/* layout */
+.sim-grid{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+@media(min-width:900px){.sim-grid{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:26px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.panel h2,.section h2{font-family:var(--serif);font-size:clamp(28px,4vw,44px);line-height:1.02;letter-spacing:-.025em;margin:0 0 10px}
+.panel h3{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px;font-weight:700}
+.sub{color:var(--ink-2);font-size:15px;margin:0 0 20px}
+
+.field{margin:0 0 18px}
+.field label,.field .label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 7px}
+.field .hint{font-weight:400;color:var(--ink-3);font-size:12px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.currency{position:absolute;left:14px;color:var(--ink-3);font-weight:700;pointer-events:none}
+.percent{position:absolute;right:14px;color:var(--ink-3);font-weight:700;pointer-events:none}
+input[type=number],select{
+  width:100%;width:100%;border:1px solid var(--line-2);background:#fff;border-radius:12px;
+  padding:12px 14px;color:var(--ink);font-weight:700;font-size:17px;outline:none;
+}
+input[type=number]{padding-left:32px}
+input[type=number].pct{padding-left:14px;padding-right:34px}
+input[type=number]:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,107,99,.14)}
+input[type=range]{width:100%;accent-color:var(--teal);height:26px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:460px){.row{grid-template-columns:1fr}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{border:1px solid var(--line-2);background:var(--paper);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:650;color:var(--ink-2)}
+.chip:hover{background:var(--teal-soft);border-color:var(--teal)}
+.toggle{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:0 0 16px}
+.toggle input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal);flex:none}
+.toggle span{font-size:13px;color:var(--ink-2)}
+.toggle b{color:var(--ink)}
+.tiers{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 18px;background:#fff}
+.tiers .tier-head,.tiers .tier-row{display:grid;grid-template-columns:1.25fr .8fr .8fr;gap:8px;padding:8px 10px;align-items:center}
+.tiers .tier-head{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);background:var(--paper);border-bottom:1px solid var(--line)}
+.tiers .tier-row{border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.tiers .tier-row:last-child{border-bottom:none}
+.tiers input{padding:7px 8px;font-size:13px;border-radius:8px}
+.tiers input.plain{padding-left:22px}
+.tiers .input-wrap .currency{left:8px;font-size:12px}
+.tiers .input-wrap .percent{right:8px;font-size:11px}
+.tiers .op{font-weight:700;color:var(--ink)}
+
+/* results */
+.result-card{background:var(--teal);color:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.result-card:before{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
+.result-card .eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#bfe0db;font-weight:700;margin:0 0 10px}
+.big-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+.pay{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);border-radius:14px;padding:14px}
+.pay .who{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#cfe7e3;font-weight:700}
+.pay .amount{font-family:var(--serif);font-size:clamp(28px,4vw,42px);line-height:1;margin:6px 0 6px;letter-spacing:-.02em}
+.pay .detail{font-size:12px;color:#d8ebe8}
+.result-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);font-size:12px;color:#d8ebe8}
+.result-foot b{color:#fff}
+.alert{background:var(--rust-soft);border:1px solid #e6b8a6;color:#75301a;border-radius:12px;padding:12px 14px;font-size:13px;margin:14px 0 0;display:none}
+.alert.show{display:block}
+
+/* bar + table */
+.bar-box{margin-top:20px}
+.bar-label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;font-weight:700}
+.stacked{display:flex;height:22px;border-radius:999px;overflow:hidden;background:var(--paper-2);border:1px solid var(--line)}
+.stacked span{display:block;height:100%;transition:width .25s ease}
+.seg-salary{background:var(--gold)}
+.seg-capital{background:var(--teal)}
+.seg-operation{background:#5fa59d}
+.seg-reserve{background:#c9bfae}
+.legend{display:flex;flex-wrap:wrap;gap:12px 16px;list-style:none;padding:0;margin:12px 0 0;font-size:12px;color:var(--ink-2)}
+.legend li{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.d-salary{background:var(--gold)}.d-capital{background:var(--teal)}.d-operation{background:#5fa59d}.d-reserve{background:#c9bfae}
+.breakdown{width:100%;border-collapse:collapse;margin:18px 0 0;font-size:13px}
+.breakdown td{padding:9px 0;border-bottom:1px dashed var(--line)}
+.breakdown td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.breakdown tr:last-child td{border-bottom:none;color:var(--teal-dark);font-weight:800}
+.sentence{font-size:14px;color:var(--ink-2);margin:16px 0 0;padding:12px 14px;background:var(--paper);border-left:3px solid var(--teal);border-radius:0 10px 10px 0}
+
+/* sections */
+.section{padding:64px 0 0}
+.section-head{max-width:68ch;margin-bottom:24px}
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:740px){.cards.three{grid-template-columns:repeat(3,1fr)}}
+.note-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.note-card .n{font-family:var(--serif);font-size:30px;color:var(--rust);line-height:1;margin:0 0 10px}
+.note-card h3{font-size:15px;margin:0 0 6px}
+.note-card p{font-size:14px;color:var(--ink-2);margin:0}
+.two-col{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:860px){.two-col{grid-template-columns:1fr 1fr}}
+
+/* checklist */
+.checklist{display:grid;grid-template-columns:1fr;gap:10px}
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.check-item input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal);flex:none}
+.check-item b{display:block;font-size:14px}
+.check-item span{font-size:12px;color:var(--ink-2)}
+.progress{font-size:12px;color:var(--ink-2);margin:12px 0 0}
+
+/* tools */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.copy-status{font-size:12px;color:var(--ok);font-weight:650;align-self:center}
+
+/* footer */
+.footer{margin-top:68px;border-top:1px solid var(--line-2);padding:24px 0 44px;font-size:12px;color:var(--ink-2);display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.footer p{margin:0;max-width:60ch}
+.pill{display:inline-block;background:var(--teal-soft);color:var(--teal-dark);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;letter-spacing:.04em}
+
+@media print{
+  body{background:#fff;background-image:none;font-size:12px}
+  .topbar,.hero-actions,.presets,.tools,.footer .print-hide{display:none!important}
+  .hero{padding:20px 0 18px}
+  .panel,.result-card{box-shadow:none}
+  .sim-grid{grid-template-columns:1fr 1fr}
+  input,select{border:none;background:transparent;padding:0;font-size:13px}
+  .section{padding-top:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span> Reparto entre socios</div>
+    <div class="for">Para Irving y cualquier socio</div>
+  </div>
+
+  <section class="hero">
+    <p class="kicker">Hoja viva · negocios en claro</p>
+    <h1>La ganancia se reparte <em>antes</em> de discutir.</h1>
+    <p class="lead">Mueve los números de tu negocio y mira cuánto le toca al que pone el capital y cuánto al que opera. Sin fórmulas escondidas: cada cifra sale a la vista.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#simulador">Probar el simulador</a>
+      <button class="btn" type="button" onclick="window.print()">Imprimir / guardar PDF</button>
+    </div>
+  </section>
+
+  <section id="simulador" class="sim-grid" aria-label="Simulador de reparto entre socios">
+
+    <div class="panel">
+      <h2>Los números</h2>
+      <p class="sub">Misma moneda para todo. Si algo cambia, mueve el campo y mira el resultado al instante.</p>
+
+      <div class="presets" aria-label="Ejemplos rápidos">
+        <button class="chip" type="button" id="preset-video">Ejemplo del video</button>
+        <button class="chip" type="button" id="preset-small">Negocio chico</button>
+        <button class="chip" type="button" id="preset-reset">Reiniciar</button>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="ganancia">Ganancia real del mes <span class="hint">ingresos − costos</span></label>
+          <div class="input-wrap"><span class="currency">$</span><input id="ganancia" type="number" step="100" value="60000" inputmode="decimal"></div>
+        </div>
+        <div class="field">
+          <label for="sueldo">Sueldo fijo del operador <span class="hint">se paga primero</span></label>
+          <div class="input-wrap"><span class="currency">$</span><input id="sueldo" type="number" min="0" step="100" value="15000" inputmode="decimal"></div>
+        </div>
+      </div>
+
+      <div class="field" id="simple-split">
+        <label for="capital">Reparto base <span class="hint">% para el capital · el resto, operación</span></label>
+        <input id="capital" type="range" min="0" max="100" step="1" value="70">
+        <div class="row" style="margin-top:8px">
+          <div class="input-wrap"><input id="capital-num" class="pct" type="number" min="0" max="100" step="1" value="70"><span class="percent">% capital</span></div>
+          <div class="input-wrap"><input id="operacion-num" class="pct" type="number" min="0" max="100" step="1" value="30" readonly style="background:var(--paper);color:var(--ink-2)"><span class="percent">% operación</span></div>
+        </div>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" id="usar-niveles">
+        <span><b>Usar niveles por ganancia.</b> Mientras más gana el negocio, más recibe quien lo opera (como en el video).</span>
+      </label>
+
+      <div class="tiers" id="tiers" hidden>
+        <div class="tier-head"><span>Si la ganancia es desde</span><span>% capital</span><span>% operación</span></div>
+        <div class="tier-row"><div class="input-wrap"><span class="currency">$</span><input class="plain tier-desde" type="number" min="0" step="1000" value="0"></div><div class="input-wrap"><input class="pct tier-cap" type="number" min="0" max="100" step="1" value="70"><span class="percent">%</span></div><div class="op">30%</div></div>
+        <div class="tier-row"><div class="input-wrap"><span class="currency">$</span><input class="plain tier-desde" type="number" min="0" step="1000" value="150000"></div><div class="input-wrap"><input class="pct tier-cap" type="number" min="0" max="100" step="1" value="60"><span class="percent">%</span></div><div class="op">40%</div></div>
+        <div class="tier-row"><div class="input-wrap"><span class="currency">$</span><input class="plain tier-desde" type="number" min="0" step="1000" value="250000"></div><div class="input-wrap"><input class="pct tier-cap" type="number" min="0" max="100" step="1" value="40"><span class="percent">%</span></div><div class="op">60%</div></div>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" id="cumple" checked>
+        <span><b>El operador cumple los objetivos del mes.</b> Si no cumple, su parte de ganancia baja al porcentaje de castigo y la diferencia queda como reserva del negocio.</span>
+      </label>
+
+      <div class="row">
+        <div class="field">
+          <label for="castigo">Si no cumple, operación baja a</label>
+          <div class="input-wrap"><input id="castigo" class="pct" type="number" min="0" max="100" step="1" value="20" style="padding-left:14px"><span class="percent">%</span></div>
+        </div>
+        <div class="field">
+          <label for="perdidas">Si hay pérdidas, se reparten</label>
+          <select id="perdidas">
+            <option value="capital">Según el capital aportado</option>
+            <option value="mitad">Mitad y mitad</option>
+            <option value="operacion">Primero contra la operación</option>
+            <option value="definir">A definir por escrito</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="alert" id="alert-box" role="status"></div>
+    </div>
+
+    <div>
+      <div class="result-card" aria-live="polite">
+        <p class="eyebrow">Resultado del mes</p>
+        <div class="big-split">
+          <div class="pay">
+            <div class="who">Socio capital</div>
+            <div class="amount" id="out-capital">$0</div>
+            <div class="detail" id="out-capital-detail">% capital</div>
+          </div>
+          <div class="pay">
+            <div class="who">Socio operación</div>
+            <div class="amount" id="out-operacion">$0</div>
+            <div class="detail" id="out-operacion-detail">sueldo + parte de ganancia</div>
+          </div>
+        </div>
+        <div class="result-foot">
+          <span>Base a repartir: <b id="out-base">$0</b></span>
+          <span>Reserva del negocio: <b id="out-reserva">$0</b></span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:22px">
+        <div class="bar-box">
+          <div class="bar-label"><span>A dónde va cada dólar de la ganancia</span><span id="out-total-pct">100%</span></div>
+          <div class="stacked" role="img" aria-label="Distribución de la ganancia entre sueldo, capital, operación y reserva">
+            <span class="seg-salary" id="seg-salary" style="width:25%"></span>
+            <span class="seg-capital" id="seg-capital" style="width:52.5%"></span>
+            <span class="seg-operation" id="seg-operation" style="width:22.5%"></span>
+            <span class="seg-reserve" id="seg-reserve" style="width:0%"></span>
+          </div>
+          <ul class="legend">
+            <li><span class="dot d-salary"></span>Sueldo fijo</li>
+            <li><span class="dot d-capital"></span>Pago al capital</li>
+            <li><span class="dot d-operation"></span>Pago a operación</li>
+            <li><span class="dot d-reserve"></span>Reserva del negocio</li>
+          </ul>
+        </div>
+
+        <table class="breakdown" aria-label="Desglose del reparto">
+          <tbody>
+            <tr><td>Ganancia real del mes</td><td id="bd-ganancia">$0</td></tr>
+            <tr><td>− Sueldo fijo del operador</td><td id="bd-sueldo">$0</td></tr>
+            <tr><td>= Base para repartir</td><td id="bd-base">$0</td></tr>
+            <tr><td>Pago al socio capital (<span id="bd-cap-pct">70</span>%)</td><td id="bd-capital">$0</td></tr>
+            <tr><td>Pago a la operación (<span id="bd-op-pct">30</span>%)</td><td id="bd-operacion">$0</td></tr>
+            <tr><td>Reserva del negocio (no cumple objetivos)</td><td id="bd-reserva">$0</td></tr>
+            <tr><td>Total pagado a los socios (sueldo incluido)</td><td id="bd-total">$0</td></tr>
+          </tbody>
+        </table>
+
+        <p class="sentence" id="sentence">Mueve los números para ver la frase completa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <p class="kicker">Ojo con la matemática</p>
+      <h2>El ejemplo del video no cierra.</h2>
+      <p class="sub">En el video dicen: ganancia de $60.000, reparto 70/30 ($42.000 y $18.000) y además $15.000 de sueldo fijo. Eso suma <b>$75.000</b>, más que la ganancia. Aquí el sueldo se paga primero y se reparte lo que sobra; por eso los números son otros y la conversación arranca sobre terreno firme. Si en tu negocio la «ganancia» ya viene después del sueldo, pon el sueldo en 0.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <p class="kicker">Lo que el video apenas nombra</p>
+      <h2>Seis cosas que hay que dejar por escrito.</h2>
+      <p class="sub">Toca cada punto para marcarlo como acordado. Úsala como lista de conversación con Irving o con cualquier socio, antes de firmar o de cambiar el trato.</p>
+    </div>
+    <div class="two-col">
+      <div class="checklist" id="checklist">
+        <label class="check-item"><input type="checkbox"><span><b>Capital y operación separados.</b> Cuánto pesa cada aporte y por qué.</span></label>
+        <label class="check-item"><input type="checkbox"><span><b>Sueldo fijo del que opera.</b> Cuánto es, cuándo se paga y si es obligatorio aunque no haya ganancia.</span></label>
+        <label class="check-item"><input type="checkbox"><span><b>Objetivos medibles.</b> Qué tiene que cumplir el operador y qué pasa con su porcentaje si no cumple.</span></label>
+        <label class="check-item"><input type="checkbox"><span><b>Pérdidas.</b> Cómo se reparten si el negocio pierde y quién responde por deudas.</span></label>
+        <label class="check-item"><input type="checkbox"><span><b>Decisiones y cuentas.</b> Quién decide qué, quién firma, cada cuánto se revisan los números y cómo se calcula la ganancia real.</span></label>
+        <label class="check-item"><input type="checkbox"><span><b>Salida de un socio.</b> Aviso previo, cómo se valora su parte, quién puede comprarla y qué pasa con el dinero que retira.</span></label>
+      </div>
+      <div class="panel">
+        <h3>Para la conversación</h3>
+        <p class="progress" id="check-progress">0 de 6 puntos acordados.</p>
+        <div class="tools">
+          <button class="btn btn-primary btn-small" type="button" id="copy-summary">Copiar resumen para WhatsApp</button>
+          <button class="btn btn-small" type="button" onclick="window.print()">Imprimir / PDF</button>
+          <span class="copy-status" id="copy-status" role="status"></span>
+        </div>
+        <p class="sub" style="margin-top:16px;margin-bottom:0">El resumen copia los números actuales y los puntos marcados. No sustituye un contrato ni asesoría legal: es una hoja para ordenar la conversación.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p><strong>Reparto entre socios</strong> · Hoja interactiva hecha para conversar con Irving y con cualquier socio. Basada en el video de Emprendedores MX «12 Principios para Asociarse y Hacer Negocios». No es asesoría legal ni financiera.</p>
+    <p class="print-hide"><span class="pill">vs 2026-12-21</span></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmt = n => {
+    const v = Math.round(Number(n) || 0);
+    return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US');
+  };
+  const num = el => { const v = parseFloat(el.value); return isFinite(v) ? v : 0; };
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  const ganancia = $('ganancia'), sueldo = $('sueldo');
+  const capitalRange = $('capital'), capitalNum = $('capital-num'), operacionNum = $('operacion-num');
+  const usarNiveles = $('usar-niveles'), tiers = $('tiers'), simpleSplit = $('simple-split');
+  const cumple = $('cumple'), castigo = $('castigo'), perdidas = $('perdidas');
+  const alertBox = $('alert-box');
+
+  function syncSimple(origin){
+    let v = origin === 'range' ? Number(capitalRange.value) : Number(capitalNum.value);
+    v = clamp(Math.round(v), 0, 100);
+    capitalRange.value = v;
+    capitalNum.value = v;
+    operacionNum.value = 100 - v;
+  }
+  capitalRange.addEventListener('input', () => { syncSimple('range'); render(); });
+  capitalNum.addEventListener('input', () => { syncSimple('num'); render(); });
+
+  function tiersData(){
+    const rows = Array.from(document.querySelectorAll('#tiers .tier-row'));
+    return rows.map(row => {
+      const desde = parseFloat(row.querySelector('.tier-desde').value) || 0;
+      const cap = clamp(Math.round(parseFloat(row.querySelector('.tier-cap').value) || 0), 0, 100);
+      row.querySelector('.op').textContent = (100 - cap) + '%';
+      return {desde, cap};
+    }).sort((a,b) => b.desde - a.desde);
+  }
+
+  document.querySelectorAll('#tiers input').forEach(inp => inp.addEventListener('input', render));
+  [ganancia, sueldo, castigo].forEach(el => el.addEventListener('input', render));
+  cumple.addEventListener('change', render);
+  perdidas.addEventListener('change', render);
+  usarNiveles.addEventListener('change', () => {
+    tiers.hidden = !usarNiveles.checked;
+    simpleSplit.style.display = usarNiveles.checked ? 'none' : '';
+    render();
+  });
+
+  function lossRuleText(){
+    switch(perdidas.value){
+      case 'capital': return 'Según el capital aportado, cada socio asume su parte proporcional.';
+      case 'mitad': return 'Mitad y mitad entre los socios.';
+      case 'operacion': return 'Primero contra la parte de operación.';
+      default: return 'Todavía está a definir por escrito: este es el punto que falta hablar.';
+    }
+  }
+
+  function render(){
+    const gRaw = num(ganancia);
+    const g = Math.max(0, gRaw);
+    const s = Math.max(0, num(sueldo));
+    const base = g - s;
+    const meets = cumple.checked;
+    const penalty = clamp(num(castigo), 0, 100);
+
+    let capPct, opPct;
+    if (usarNiveles.checked && !tiers.hidden){
+      const tiersRows = tiersData();
+      let chosen = tiersRows.find(t => g >= t.desde) || tiersRows[tiersRows.length - 1];
+      capPct = chosen ? chosen.cap : 70;
+      opPct = 100 - capPct;
+    } else {
+      capPct = clamp(Number(capitalNum.value) || 0, 0, 100);
+      opPct = 100 - capPct;
+    }
+
+    let salaryPaid = Math.min(s, g);
+    let remaining = Math.max(g - s, 0);
+    let capitalPay = 0, operationPay = 0, reserve = 0;
+    let alertMsg = '';
+
+    if (gRaw < 0){
+      alertMsg = 'Pérdida de ' + fmt(Math.abs(gRaw)) + '. Cómo se reparte: ' + lossRuleText();
+      salaryPaid = 0; remaining = 0;
+    } else if (base < 0){
+      alertMsg = 'La ganancia (' + fmt(g) + ') no alcanza para el sueldo fijo (' + fmt(s) + '). Faltan ' + fmt(Math.abs(base)) + '. No hay nada que repartir; primero hay que cubrir el hueco.';
+      salaryPaid = g;
+      remaining = 0;
+    } else {
+      if (meets){
+        reserve = 0;
+        operationPay = remaining * (opPct / 100);
+        capitalPay = remaining * (capPct / 100);
+      } else {
+        const effectiveOp = Math.min(opPct, penalty);
+        operationPay = remaining * (effectiveOp / 100);
+        capitalPay = remaining * (capPct / 100);
+        reserve = Math.max(remaining - capitalPay - operationPay, 0);
+      }
+      // rounding safety: keep total = remaining
+      const drift = remaining - (capitalPay + operationPay + reserve);
+      if (Math.abs(drift) > 0.0001) capitalPay += drift;
+    }
+
+    const totalPaid = salaryPaid + capitalPay + operationPay;
+    const opTotal = salaryPaid + operationPay;
+    const opPctShown = meets ? opPct : Math.min(opPct, penalty);
+
+    // results
+    $('out-capital').textContent = fmt(capitalPay);
+    $('out-operacion').textContent = fmt(opTotal);
+    $('out-capital-detail').textContent = capPct + '% del reparto';
+    $('out-operacion-detail').textContent = 'sueldo ' + fmt(salaryPaid) + ' + ' + fmt(operationPay) + ' de ganancia';
+    $('out-base').textContent = fmt(remaining);
+    $('out-reserva').textContent = fmt(reserve);
+
+    // bar widths: over total profit g if >0, else 0
+    const denom = g > 0 ? g : 1;
+    const wSalary = clamp(salaryPaid / denom * 100, 0, 100);
+    const wCap = clamp(capitalPay / denom * 100, 0, 100);
+    const wOp = clamp(operationPay / denom * 100, 0, 100);
+    const wRes = clamp(reserve / denom * 100, 0, 100);
+    $('seg-salary').style.width = wSalary + '%';
+    $('seg-capital').style.width = wCap + '%';
+    $('seg-operation').style.width = wOp + '%';
+    $('seg-reserve').style.width = wRes + '%';
+
+    // breakdown
+    $('bd-ganancia').textContent = fmt(gRaw);
+    $('bd-sueldo').textContent = fmt(salaryPaid);
+    $('bd-base').textContent = fmt(remaining);
+    $('bd-cap-pct').textContent = capPct;
+    $('bd-op-pct').textContent = opPctShown;
+    $('bd-capital').textContent = fmt(capitalPay);
+    $('bd-operacion').textContent = fmt(operationPay);
+    $('bd-reserva').textContent = fmt(reserve);
+    $('bd-total').textContent = fmt(totalPaid);
+
+    if (gRaw < 0){
+      alertBox.textContent = alertMsg;
+      alertBox.classList.add('show');
+    } else if (alertMsg){
+      alertBox.textContent = alertMsg;
+      alertBox.classList.add('show');
+    } else if (g === 0){
+      alertBox.textContent = 'Ganancia en cero: no hay nada que repartir este mes.';
+      alertBox.classList.add('show');
+    } else {
+      alertBox.classList.remove('show');
+      alertBox.textContent = '';
+    }
+
+    let sentence = '';
+    if (gRaw < 0){
+      sentence = 'El mes cierra con una pérdida de ' + fmt(Math.abs(gRaw)) + '. ' + lossRuleText();
+    } else if (base < 0){
+      sentence = 'Con ' + fmt(g) + ' de ganancia y ' + fmt(s) + ' de sueldo fijo, el negocio no cubre el sueldo: faltan ' + fmt(Math.abs(base)) + '.';
+    } else if (g === 0){
+      sentence = 'Sin ganancia este mes, no hay reparto.';
+    } else {
+      sentence = 'De ' + fmt(g) + ' de ganancia, ' + fmt(salaryPaid) + ' van al sueldo fijo del operador, ' + fmt(capitalPay) + ' al socio capital (' + capPct + '%) y ' + fmt(operationPay) + ' a la operación (' + opPctShown + '%)';
+      if (reserve > 0) sentence += '; ' + fmt(reserve) + ' quedan como reserva porque no se cumplieron los objetivos';
+      sentence += '. El operador recibe en total ' + fmt(opTotal) + '.';
+    }
+    $('sentence').textContent = sentence;
+
+    // losses note when negative? we clamp g to >=0; keep select to show if needed? We'll mention in sentence if user puts negative via coercion not possible min=0. Fine.
+  }
+
+  // presets
+  function setValues(g, s, cap, levels, meets, pen){
+    ganancia.value = g; sueldo.value = s;
+    capitalRange.value = cap; syncSimple('range');
+    usarNiveles.checked = levels; tiers.hidden = !levels; simpleSplit.style.display = levels ? 'none' : '';
+    cumple.checked = meets; castigo.value = pen;
+    render();
+  }
+  $('preset-video').addEventListener('click', () => setValues(60000, 15000, 70, false, true, 20));
+  $('preset-small').addEventListener('click', () => setValues(6000, 1200, 60, false, true, 20));
+  $('preset-reset').addEventListener('click', () => setValues(60000, 15000, 70, false, true, 20));
+
+  // checklist
+  const checks = Array.from(document.querySelectorAll('#checklist input'));
+  function updateChecks(){
+    const done = checks.filter(c => c.checked).length;
+    $('check-progress').textContent = done + ' de ' + checks.length + ' puntos acordados.';
+  }
+  checks.forEach(c => c.addEventListener('change', updateChecks));
+
+  $('copy-summary').addEventListener('click', async () => {
+    const g = num(ganancia);
+    const s = Math.max(0, num(sueldo));
+    const lines = [
+      'REPARTO ENTRE SOCIOS — resumen',
+      'Ganancia real del mes: ' + fmt(g),
+      'Sueldo fijo del operador: ' + fmt(s),
+      'Socio capital: ' + $('out-capital').textContent + ' (' + $('bd-cap-pct').textContent + '%)',
+      'Socio operación: ' + $('out-operacion').textContent + ' (sueldo + ' + $('bd-operacion').textContent + ' de ganancia)',
+      'Reserva del negocio: ' + $('out-reserva').textContent,
+      '',
+      'Acordado:',
+      ...checks.map((c, i) => (c.checked ? '  [x] ' : '  [ ] ') + (i + 1) + '. ' + c.parentElement.querySelector('b').textContent)
+    ];
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      $('copy-status').textContent = 'Copiado';
+    } catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); $('copy-status').textContent = 'Copiado'; }
+      catch(err){ $('copy-status').textContent = 'No se pudo copiar'; }
+      ta.remove();
+    }
+    setTimeout(() => { $('copy-status').textContent = ''; }, 2500);
+  });
+
+  updateChecks();
+  render();
+})();
+</script>
+</body>
+</html>
